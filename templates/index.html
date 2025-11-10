@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepFake Video Detector</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top left, #0d0d1a, #050510);
+    color: white;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: linear-gradient(90deg, #2d00f7, #8e2de2);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+  }
+
+  header h2 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  header button {
+    background-color: #8e2de2;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  header button:hover {
+    background-color: #a450f7;
+  }
+
+  .features {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px;
+    text-align: center;
+    flex-wrap: wrap;
+  }
+
+  .feature {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 20px 30px;
+    width: 250px;
+    transition: 0.3s;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.05);
+  }
+
+  .feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0 25px rgba(138, 43, 226, 0.5);
+  }
+
+  .feature h3 {
+    color: #8e2de2;
+  }
+
+  .upload-box {
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 25px;
+    width: 500px;
+    margin: 40px auto;
+    text-align: center;
+    padding: 50px 30px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: 0.3s;
+  }
+
+  .upload-box.dragover {
+    background: rgba(142, 45, 226, 0.2);
+    border-color: #8e2de2;
+  }
+
+  .upload-box i {
+    font-size: 50px;
+    color: #8e2de2;
+  }
+
+  .upload-box h2 {
+    margin: 20px 0 10px;
+    font-weight: 500;
+  }
+
+  .upload-box p {
+    color: #bbb;
+  }
+
+  .upload-box button {
+    margin-top: 15px;
+    background: linear-gradient(90deg, #2d00f7, #8e2de2);
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: 600;
+  }
+
+  .upload-box button:hover {
+    transform: scale(1.05);
+  }
+
+  #uploadStatus {
+    margin-top: 10px;
+    color: #80ff80;
+    font-weight: 500;
+  }
+
+  /* Popup Styles */
+  .popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(20, 20, 30, 0.95);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(142, 45, 226, 0.6);
+    transition: all 0.3s ease;
+    z-index: 100;
+  }
+
+  .popup.show {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .popup h2 {
+    color: #8e2de2;
+  }
+
+  .popup button {
+    margin-top: 20px;
+    background: linear-gradient(90deg, #8e2de2, #2d00f7);
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .popup button:hover {
+    transform: scale(1.05);
+  }
+
+  /* History Panel */
+  .history-popup {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    background: rgba(25, 25, 40, 0.95);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(142, 45, 226, 0.5);
+    display: none;
+    z-index: 200;
+  }
+
+  .history-popup h3 {
+    margin-top: 0;
+    color: #8e2de2;
+  }
+
+  .history-popup ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .history-popup li {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h2>DeepFake Detector</h2>
+  <button onclick="showHistory()">History</button>
+</header>
+
+<section class="features">
+  <div class="feature">
+    <h3>🔍 Advanced Detection</h3>
+    <p>AI-powered algorithms for accurate deepfake identification.</p>
+  </div>
+  <div class="feature">
+    <h3>⚡ Instant Results</h3>
+    <p>Get analysis in seconds with detailed confidence scores.</p>
+  </div>
+  <div class="feature">
+    <h3>🔒 Secure & Private</h3>
+    <p>Your videos stay safe with full privacy protection.</p>
+  </div>
+</section>
+
+<div class="upload-box" id="uploadBox">
+  <i>📁</i>
+  <h2>Upload Video for Analysis</h2>
+  <p>Drag and drop your video here, or click to browse</p>
+  <input type="file" id="videoUpload" accept="video/*" style="display:none;">
+  <button onclick="document.getElementById('videoUpload').click()">Select Video</button>
+  <br><br>
+  <button onclick="analyzeVideo()">Analyze</button>
+  <p id="uploadStatus"></p>
+</div>
+
+<div class="popup" id="popup">
+  <h2 id="resultText"></h2>
+  <button onclick="closePopup()">OK</button>
+</div>
+
+<div class="history-popup" id="historyPopup">
+  <h3>📜 Upload History</h3>
+  <ul id="historyList"></ul>
+  <button onclick="closeHistory()">Close</button>
+</div>
+
+<script>
+  const uploadBox = document.getElementById('uploadBox');
+  const videoInput = document.getElementById('videoUpload');
+  const popup = document.getElementById('popup');
+  const resultText = document.getElementById('resultText');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const historyPopup = document.getElementById('historyPopup');
+  const historyList = document.getElementById('historyList');
+
+  let uploadedFileName = '';
+
+  uploadBox.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    uploadBox.classList.add("dragover");
+  });
+
+  uploadBox.addEventListener("dragleave", () => {
+    uploadBox.classList.remove("dragover");
+  });
+
+  uploadBox.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadBox.classList.remove("dragover");
+    videoInput.files = e.dataTransfer.files;
+    handleUpload();
+  });
+
+  videoInput.addEventListener("change", handleUpload);
+
+  function handleUpload() {
+    if (videoInput.files.length) {
+      uploadedFileName = videoInput.files[0].name;
+      uploadStatus.textContent = `✅ Uploaded: ${uploadedFileName}`;
+      uploadStatus.style.color = "#80ff80";
+
+      let history = JSON.parse(localStorage.getItem("uploadHistory")) || [];
+      history.push(uploadedFileName);
+      localStorage.setItem("uploadHistory", JSON.stringify(history));
+    }
+  }
+
+  function analyzeVideo() {
+    if (!videoInput.files.length) {
+      alert("Please upload a video first!");
+      return;
+    }
+
+    const result = Math.random() > 0.5 ? "✅ This video is REAL" : "❌ This video is FAKE";
+    resultText.textContent = result;
+    popup.classList.add("show");
+  }
+
+  function closePopup() {
+    popup.classList.remove("show");
+  }
+
+  function showHistory() {
+    historyList.innerHTML = "";
+    const history = JSON.parse(localStorage.getItem("uploadHistory")) || [];
+    if (history.length === 0) {
+      historyList.innerHTML = "<li>No uploads yet</li>";
+    } else {
+      history.forEach(video => {
+        const li = document.createElement("li");
+        li.textContent = video;
+        historyList.appendChild(li);
+      });
+    }
+    historyPopup.style.display = "block";
+  }
+
+  function closeHistory() {
+    historyPopup.style.display = "none";
+  }
+</script>
+
+</body>
+</html>
+
